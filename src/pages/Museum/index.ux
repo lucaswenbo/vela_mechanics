@@ -42,7 +42,7 @@
 <script>
 import storage from '@system.storage'
 import { initial, advance, roles, speeds } from '../../lib/kinematics.js'
-import { create, layout, hit } from '../../lib/scene.js'
+import { create, layout, hit, colorDrive } from '../../lib/scene.js'
 import { models, parts } from '../../lib/catalog.js'
 import { preferences } from '../../lib/settings.js'
 import { clock } from '../../lib/clock.js'
@@ -72,6 +72,10 @@ export default {
     this.fixed = names[0]
     this.input = names[1]
     this.output = names[2]
+    if (this.model === 0) {
+      this.cover = colorDrive(this.scene, prefs.mode)
+      this.draw()
+    }
   },
   onShow() { this.visible = true; this.sync() },
   onHide() { this.visible = false; this.sync() },
@@ -95,7 +99,7 @@ export default {
     this.pose = initial()
     this.scene = create[id]()
     this.title = models[id][0]
-    this.cover = this.cards[id].icon
+    this.cover = id === 0 ? colorDrive(this.scene, this.prefs.value.mode) : this.cards[id].icon
     this.playing = true
     this.split = false
     // Vela 5 expects the compiler’s JSON transform value and pixel pivots.

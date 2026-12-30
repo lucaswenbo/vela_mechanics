@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, initial } from '../src/lib/kinematics.js'
-import { create, layout, hit } from '../src/lib/scene.js'
+import { create, layout, hit, colorDrive } from '../src/lib/scene.js'
 
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-7, a+' vs '+b)
 test('all three drives and fixed members', () => {
@@ -42,4 +42,21 @@ test('exploded hit regions follow the parts and reassembly is exact', () => {
   assert.equal(hit(list,-16,0),'planet')
   layout[0](list,s,false)
   assert.equal(JSON.stringify(list),snapshot)
+})
+test('role colors follow the clutch without changing pose or hit identity', () => {
+  const s=initial(), list=create[0]()
+  advance(s,0,0,25)
+  layout[0](list,s,true)
+  const geometry=()=>list.map(p=>[p.name,p.part,p.angle,p.x,p.y])
+  const before=geometry()
+  for (const [mode,ring,sun,carrier] of [
+    [1,'ring-input','sun-fixed','carrier'],
+    [2,'ring-output','sun','carrier-fixed'],
+    [0,'ring','sun','carrier']
+  ]) {
+    colorDrive(list,mode)
+    assert.deepEqual(geometry(),before)
+    assert.deepEqual([1,2,6].map(i=>list[i].src),[ring,sun,carrier].map(n=>'/art/'+n+'.png'))
+    assert.equal(hit(list,98,80),'sun')
+  }
 })

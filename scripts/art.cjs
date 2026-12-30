@@ -36,20 +36,30 @@ function wheel(n,metal,edge) {
     repeat(6,()=>rect(-3,-r+6,6,r-5,2,metal))+circle(13,metal,ink)+pivot()+
     circle(2.6,ink,'none',0,r-3,0)
 }
-const ring = path('M-112 0a112 112 0 1 0 224 0a112 112 0 1 0 -224 0Z'+teeth(48,true),alloy,steel,.8)+
+const makeRing = (metal,edge) => path('M-112 0a112 112 0 1 0 224 0a112 112 0 1 0 -224 0Z'+teeth(48,true),metal,edge,.8)+
   circle(109,'none',ink,2)+circle(103,'none',ink)+repeat(12,i=>circle(2,i===0?gold:ink,'none',0,106,0))
-const carrier = repeat(3,()=>path('M0 -8L66 -5Q76 0 66 5L0 8Z',aqua,blue)+
-  rect(12,-2,46,4,2,dark)+circle(11,aqua,blue,1,66)+group('translate(66 0)',pivot(8)))+circle(14,aqua,blue)+pivot(10)
+const makeCarrier = (metal,edge) => repeat(3,()=>path('M0 -8L66 -5Q76 0 66 5L0 8Z',metal,edge)+
+  rect(12,-2,46,4,2,dark)+circle(11,metal,edge,1,66)+group('translate(66 0)',pivot(8)))+circle(14,metal,edge)+pivot(10)
 const sun = wheel(18,brass,gold), planet = wheel(15,alloy,steel)
 const dial = repeat(60,i=>rect(-1,-122,2,i%5?3:7,1,i%5?'#40505c':gold))
-const train = group('rotate(3.75)',ring)+sun+repeat(3,()=>group('translate(66 0)',planet))+carrier
+const ring = makeRing(alloy,steel), carrier = makeCarrier(aqua,blue)
+const driveRing = makeRing(brass,gold), drivenRing = makeRing(aqua,blue)
+const fixedSun = wheel(18,alloy,steel), fixedCarrier = makeCarrier(alloy,steel)
+const train = (rim,center,arms) => group('rotate(3.75)',rim)+center+
+  repeat(3,()=>group('translate(66 0)',planet))+arms
 save('ring',226,226,ring)
+save('ring-input',226,226,driveRing)
+save('ring-output',226,226,drivenRing)
 save('sun',82,82,sun)
+save('sun-fixed',82,82,fixedSun)
 save('planet',70,70,planet)
 save('carrier',162,162,carrier)
+save('carrier-fixed',162,162,fixedCarrier)
 save('dial',246,246,dial)
-save('icon',240,240,circle(120,ink)+train,.8)
-save('model0',240,240,train,.4)
+save('icon',240,240,circle(120,ink)+train(ring,sun,carrier),.8)
+save('model0',240,240,train(ring,sun,carrier),.4)
+save('fixed-sun',240,240,train(driveRing,fixedSun,carrier),.4)
+save('fixed-carrier',240,240,train(drivenRing,sun,fixedCarrier),.4)
 
 // Open tourbillon cage, poising weights, eight-tooth teaching escapement.
 const ruby = circle(10,brass,ink)+circle(6,'#a72a49','#ffd1aa')+circle(2,'#ffe4ce','none',0,-2,-2)

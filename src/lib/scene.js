@@ -14,6 +14,20 @@ function gears() {
     layer('sun',82,82,0,0,0),
     layer('planet',70,70,0,0,0),layer('planet',70,70,0,0,0),layer('planet',70,70,0,0,0),layer('carrier',162,162,0,0,0)]
 }
+// Swap only the materials. Part identities and all four angles stay intact.
+const driveArt = [
+  ['ring','sun','carrier','model0'],
+  ['ring-input','sun-fixed','carrier','fixed-sun'],
+  ['ring-output','sun','carrier-fixed','fixed-carrier']
+]
+export function colorDrive(list, mode) {
+  const names=driveArt[mode]
+  list[1].src='/art/'+names[0]+'.png'
+  list[2].src='/art/'+names[1]+'.png'
+  list[6].src='/art/'+names[2]+'.png'
+  return '/art/'+names[3]+'.png'
+}
+
 function mesh(list, s, split) {
   place(list[0], split ? -82 : 0, 0, 0)
   place(list[1], split ? -82 : 0, 0, s.ring + 180/48)
