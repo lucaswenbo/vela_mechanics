@@ -1,4 +1,4 @@
-import { rad } from './kinematics.js'
+import { rad, tourbillon } from './kinematics.js'
 
 // One fixed list per model. Coordinates are relative to the stage centre.
 export function layer(name, w, h, x, y, angle, part) {
@@ -24,8 +24,8 @@ function mesh(list, s, split) {
     place(list[3+i], 66*Math.cos(theta) - (split ? 82 : 0), 66*Math.sin(theta), s.planet)
   }
 }
-export const create = [gears]
-export const layout = [mesh]
+export const create = [gears,watch]
+export const layout = [mesh,oscillate]
 
 export function hit(list, x, y) {
   for (let i=list.length-1;i>=0;i--) {
@@ -33,6 +33,7 @@ export function hit(list, x, y) {
     const u=dx*Math.cos(a)+dy*Math.sin(a), v=dy*Math.cos(a)-dx*Math.sin(a)
     const r=Math.sqrt(dx*dx+dy*dy)
     if (p.name==='dial') continue
+    if (p.name==='balance' && !p.x && r>14 && r<49 && Math.cos(3*Math.atan2(v,u))<0.7) continue
     if (p.name==='ring') {
       if (r>=94 && r<=119) return p.part
     } else if (p.name==='carrier') {
@@ -41,4 +42,19 @@ export function hit(list, x, y) {
     } else if (r<=p.w/2) return p.part
   }
   return ''
+}
+
+function watch() {
+  return [layer('dial',246,246,0,0,0),layer('cage',222,222,0,0,0),
+    layer('spring',94,94,0,0,0),layer('balance',140,140,0,0,0),layer('escape',42,42,0,0,0)]
+}
+function oscillate(list,s,split) {
+  tourbillon(s.phase,s)
+  const x=split ? -86 : 0
+  place(list[0],x,0,0)
+  place(list[1],x,0,s.frame)
+  place(list[2],split ? 65 : 0,split ? 75 : 0,s.frame)
+  place(list[3],split ? 95 : 0,split ? -46 : 0,s.balance)
+  place(list[4],split ? 150 : 87*Math.sin(s.frame*rad),split ? 58 : -87*Math.cos(s.frame*rad),s.escape)
+  return '框架 ' + Math.floor(s.frame) + '°   ·   摆角 ' + Math.round(s.swing) + '°'
 }

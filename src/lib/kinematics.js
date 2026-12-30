@@ -24,3 +24,12 @@ export function advance(state, model, mode, degrees) {
   state.carrier = (state.carrier + dc) % 360
   state.planet = (state.planet + dc - 18 / 15 * (ds - dc)) % 360
 }
+
+// Eight illustrative oscillations per cage turn. Release half a tooth
+// at each centre crossing, in the rotating frame.
+export function tourbillon(phase, out) {
+  out.frame = phase/2
+  out.swing = 105*Math.sin(phase*4*rad)
+  out.balance = out.frame + out.swing
+  out.escape = out.frame + Math.floor(phase/45)*22.5
+}

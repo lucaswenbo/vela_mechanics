@@ -50,3 +50,26 @@ save('carrier',162,162,carrier)
 save('dial',246,246,dial)
 save('icon',240,240,circle(120,ink)+train,.8)
 save('model0',240,240,train,.4)
+
+// Open tourbillon cage, poising weights, eight-tooth teaching escapement.
+const ruby = circle(10,brass,ink)+circle(6,'#a72a49','#ffd1aa')+circle(2,'#ffe4ce','none',0,-2,-2)
+const cage = circle(102,'none',alloy,12)+circle(109,'none',steel)+circle(96,'none',steel)+
+  repeat(3,()=>path('M-12 0L-8 -99L8 -99L12 0Z',alloy,steel)+rect(-3,-91,6,69,3,ink)+
+  group('translate(0 -102)',pivot(7)))+
+  path('M-32 90Q0 101 32 90L26 73Q0 83 -26 73Z',brass,gold)+
+  circle(20,dark,steel,2)+circle(5,gold,ink,1,0,101)
+const balance = circle(62,'none',brass,10)+circle(68,'none',gold)+circle(56,'none',gold)+
+  repeat(12,i=>group('translate(62 0)',i%3===0?pivot(6):circle(3,ink,gold)))+
+  repeat(3,()=>path('M0 -8L59 -4L59 4L0 8Z',brass,gold))+ruby+circle(4,blue,ink,1,42,0)
+let coil=''
+for(let i=0;i<250;i++){
+  const a=i/8,r=10+i*.14
+  coil+=(i?'L':'M')+r*Math.cos(a)+','+r*Math.sin(a)
+}
+const spring=path(coil,'none',blue,1.7)
+const escape=repeat(8,()=>path('M-2 0L-3 -16L5 -19L2 -15L2 0Z',brass,gold,.6))+pivot(7)
+save('cage',222,222,cage)
+save('balance',140,140,balance)
+save('spring',94,94,spring)
+save('escape',42,42,escape)
+save('model1',240,240,cage+spring+balance+group('translate(0 -87)',escape),.4)

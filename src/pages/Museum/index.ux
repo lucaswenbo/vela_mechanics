@@ -100,7 +100,8 @@ export default {
     this.sync()
   },
   draw() {
-    layout[this.model](this.scene, this.pose, this.split)
+    const status = layout[this.model](this.scene, this.pose, this.split)
+    if (status && status !== this.status) this.status = status
     for (let i = 0; i < this.scene.length; i++) {
       const p = this.scene[i], view = this.layers[i]
       const left = Math.round(210 + p.x - p.w/2)
