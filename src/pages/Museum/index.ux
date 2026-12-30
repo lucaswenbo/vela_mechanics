@@ -178,7 +178,7 @@ text { color: #e7f2f6; font-size: 23px; text-align: center; }
 .heading { height: 56px; color: #ffc477; font-size: 28px; }
 .body { width: 316px; font-size: 24px; }
 .return { width: 160px; height: 52px; margin-top: 18px; border-radius: 25px; background-color: #1b3842; color: #91eae5; }
-.title { height: 48px; color: #ffd398; font-size: 24px; }
+.title { height: 48px; color: #ffd398; font-size: 21px; }
 .stage { width: 420px; height: 246px; }
 .piece, .glass { position: absolute; }
 .glass { width: 420px; height: 246px; left: 0px; top: 0px; }
