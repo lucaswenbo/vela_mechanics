@@ -1,3 +1,13 @@
 <script>
-export default {}
+export default {
+  background: false,
+  onHide() {
+    this.background = true
+    if (this.refreshClock) this.refreshClock()
+  },
+  onShow() {
+    this.background = false
+    if (this.refreshClock) this.refreshClock()
+  }
+}
 </script>

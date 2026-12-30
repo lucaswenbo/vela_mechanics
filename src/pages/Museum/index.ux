@@ -60,6 +60,7 @@ export default {
     }))
     this.timer = clock(ms => this.move(ms * speeds[this.prefs.value.speed] * 0.06),
       () => Date.now(), (fn, ms) => setInterval(fn, ms), id => clearInterval(id))
+    this.$app.$def.refreshClock = () => this.sync()
     this.prefs = preferences(storage, () => { if (!this.dead) this.labels() })
     this.labels()
     this.prefs.load()
@@ -74,7 +75,11 @@ export default {
   },
   onShow() { this.visible = true; this.sync() },
   onHide() { this.visible = false; this.sync() },
-  onDestroy() { this.dead = true; this.timer(false) },
+  onDestroy() {
+    this.dead = true
+    this.timer(false)
+    this.$app.$def.refreshClock = null
+  },
   onBackPress() {
     if (this.model < 0) return false
     if (this.info) this.dismiss()
@@ -82,11 +87,11 @@ export default {
     return true
   },
   sync() {
-    this.timer(!!this.visible && !this.dead && this.model >= 0 && this.playing && !this.info)
+    this.timer(!!this.visible && !this.$app.$def.background && !this.dead && this.model >= 0 && this.playing && !this.info)
   },
   openModel(index) {
     const id = Number(index)
-    if (!create[id]) return
+    if (this.model >= 0 || !create[id]) return
     this.pose = initial()
     this.scene = create[id]()
     this.title = models[id][0]
@@ -128,13 +133,23 @@ export default {
     this.labels()
   },
   toggle() { this.playing = !this.playing; this.sync() },
-  step() { this.playing = false; this.sync(); this.move(10) },
-  explode() { this.split = !this.split; this.draw() },
+  step() {
+    if (!this.scene || this.info) return
+    this.playing = false
+    this.sync()
+    this.move(10)
+  },
+  explode() {
+    if (!this.scene || this.info) return
+    this.split = !this.split
+    this.draw()
+  },
   pick(event) {
+    if (!this.scene || this.info) return
     const name = hit(this.scene, event.offsetX-210, event.offsetY-123)
     if (name) this.describe(parts[name])
   },
-  explain() { this.describe(models[this.model]) },
+  explain() { if (this.scene) this.describe(models[this.model]) },
   describe(item) {
     this.heading = item[0]
     this.body = item[1]
@@ -156,7 +171,7 @@ export default {
 text { color: #e7f2f6; font-size: 23px; text-align: center; }
 .brand { font-size: 33px; height: 44px; }
 .edition { color: #d5a76d; font-size: 15px; height: 28px; }
-.grid { width: 332px; height: 300px; flex-wrap: wrap; justify-content: center; }
+.grid { width: 348px; height: 304px; flex-wrap: wrap; justify-content: center; }
 .tile { width: 158px; height: 142px; margin: 4px; border-radius: 28px; background-color: #14222d; flex-direction: column; align-items: center; justify-content: center; }
 .mini { width: 94px; height: 94px; }
 .label { height: 34px; font-size: 22px; }
@@ -179,7 +194,7 @@ text { color: #e7f2f6; font-size: 23px; text-align: center; }
 .home { width: 144px; height: 44px; font-size: 21px; color: #a0bccd; }
 @media screen and (shape: rect) {
   .tile { width: 180px; height: 164px; }
-  .grid { width: 376px; height: 344px; }
+  .grid { width: 392px; height: 350px; }
   .btn { width: 92px; height: 62px; font-size: 25px; }
   .row { height: 72px; }
   .title { height: 68px; font-size: 29px; }

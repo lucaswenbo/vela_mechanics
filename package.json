@@ -7,7 +7,7 @@
     "art": "node scripts/art.cjs",
     "lint": "eslint src/lib scripts tests && node scripts/check.cjs",
     "test": "node --test --test-isolation=none tests/*.mjs",
-    "build": "npm run art && aiot build && python3 scripts/verify.py"
+    "build": "npm run art && aiot build && node scripts/smoke.mjs && python3 scripts/verify.py"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

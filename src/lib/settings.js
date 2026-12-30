@@ -24,7 +24,7 @@ export function preferences(storage, changed) {
       flush()
     }
     try {
-      storage.set({ key, value: snapshot, success: done, fail: done })
+      storage.set({ key, value: snapshot, success() { done() }, fail() { done() }, complete() {} })
     } catch (e) { done() }
   }
   function save(field, n) {
@@ -44,6 +44,6 @@ export function preferences(storage, changed) {
     changed()
   }
   return { value, save, load() {
-    try { storage.get({ key, success: restore, fail() {} }) } catch (e) { /* defaults */ }
+    try { storage.get({ key, success: restore, fail() {}, complete() {} }) } catch (e) { /* defaults */ }
   } }
 }
