@@ -105,3 +105,28 @@ const alpha=group('translate(0 -101)',pipe)+group('translate(0 54)',belt)+
   group('translate(0 54)',flywheel)+group('translate(0 -18)',rod(91))+
   group('translate(0 '+(d<0?-64:-24)+')',piston(48)))).join('')
 save('model2',240,240,alpha,.4)
+
+// Four-stroke section. Chamber roof y=-95, wrist pin y=-66 at TDC.
+const barrel=rect(-51,-56,102,112,5,dark,steel,2)+
+  [-1,1].map(d=>group('scale('+d+' 1)',rect(44,-56,10,116,2,alloy,steel)+
+    rect(12,-60,23,11,1,ink)+rect(39,-60,32,6,2,alloy)+
+    [0,1,2,3,4,5].map(i=>rect(52,-40+i*14,10,6,2,alloy)).join(''))).join('')+
+  rect(-44,-50,88,110,0,ink)
+const valve=c=>rect(-3,-14,6,26,1,alloy,steel)+path('M-3 6L-14 11V14H14V11L3 6Z',c,steel)
+const crank= circle(50,'none',alloy,6)+circle(55,'none',steel)+
+  path('M-11 0L-39 28Q0 68 39 28L11 0Z',brass,gold)+
+  rect(-12,-43,24,52,11,brass,gold)+circle(6,ink,steel,1,0,-32)+pivot(12)
+const bolt=path('M0 -11L-7 1L-1 1L-3 10L7 -3H2L6 -11Z','#fff4a2',red)
+save('block',146,122,barrel)
+save('inlet',32,30,valve(blue))
+save('outlet',32,30,valve(red))
+save('crank',114,114,crank)
+save('bigpiston',90,30,piston(86))
+save('spark',18,24,bolt)
+save('plug',16,28,rect(-4,-12,8,24,1,steel)+rect(-7,-5,14,8,1,brass)+rect(-2,10,4,4,1,gold))
+const gases=['#236879','#50618b','#e26d36','#804a43']
+gases.forEach((color,i)=>save('gas'+i,86,86,rect(-43,-43,86,86,0,color)))
+save('model3',240,240,group('translate(0 -45)',barrel)+rect(-43,-95,86,48,0,gases[2])+
+  group('translate(-24 -109)',valve(blue))+group('translate(24 -109)',valve(red))+
+  group('translate(0 57)',crank)+group('translate(0 7) rotate(-16)',rod(91))+
+  group('translate(0 -34)',piston(86))+group('translate(0 -82)',bolt),.4)

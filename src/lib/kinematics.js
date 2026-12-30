@@ -52,3 +52,14 @@ export function alpha(phase, hot, cold) {
   // Sign of d(Vhot / Vtotal), equal bores and 14 units of clearance.
   return hot.velocity*(cold.pin+132)-cold.velocity*(hot.pin+132)
 }
+
+// Ideal four strokes, no valve overlap or ignition advance.
+export function cycle(phase, out) {
+  const angle=phase%720
+  out.stroke=Math.floor(angle/180)
+  const lift=12*Math.sin((angle%180)*rad)
+  out.intake=out.stroke===0 ? lift : 0
+  out.exhaust=out.stroke===3 ? lift : 0
+  out.fire=angle>=360 && angle<380
+  slider(angle,32,91,out)
+}

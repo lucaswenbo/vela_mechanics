@@ -1,4 +1,4 @@
-import { rad, tourbillon, alpha } from './kinematics.js'
+import { rad, tourbillon, alpha, cycle } from './kinematics.js'
 
 // One fixed list per model. Coordinates are relative to the stage centre.
 export function layer(name, w, h, x, y, angle, part) {
@@ -24,15 +24,15 @@ function mesh(list, s, split) {
     place(list[3+i], 66*Math.cos(theta) - (split ? 82 : 0), 66*Math.sin(theta), s.planet)
   }
 }
-export const create = [gears,watch,stirling]
-export const layout = [mesh,oscillate,exchange]
+export const create = [gears,watch,stirling,fourStroke]
+export const layout = [mesh,oscillate,exchange,combustion]
 
 export function hit(list, x, y) {
   for (let i=list.length-1;i>=0;i--) {
     const p=list[i], dx=x-p.x, dy=y-p.y, a=p.angle*rad
     const u=dx*Math.cos(a)+dy*Math.sin(a), v=dy*Math.cos(a)-dx*Math.sin(a)
     const r=Math.sqrt(dx*dx+dy*dy)
-    if (p.name==='dial') continue
+    if (p.hidden || p.name==='dial') continue
     if (p.w!==p.h) {
       if (Math.abs(u)<=p.w/2+3 && Math.abs(v)<=p.h/2+3) {
         if (p.name!=='belt' || Math.abs(v)>39) return p.part
@@ -89,4 +89,31 @@ function exchange(list,s,split) {
     linkage(list[7+i],list[9+i],i?s.cold:s.hot,d*(split?48:64),54)
   }
   return heating ? '热端  ←  气体转移  ←  冷端' : '热端  →  气体转移  →  冷端'
+}
+
+const strokes=['进气','压缩','做功','排气']
+function fourStroke() {
+  return [layer('block',146,122,0,-45,0),layer('gas0',86,16,0,0,0,'block'),
+    layer('crank',114,114,0,57,0),layer('rod',22,114,0,0,0),
+    layer('bigpiston',90,30,0,0,0),layer('inlet',32,30,-24,-109,0),
+    layer('outlet',32,30,24,-109,0),layer('plug',16,28,0,-103,0),
+    layer('spark',18,24,0,-87,0,'plug')]
+}
+function combustion(list,s,split) {
+  const c=s.hot
+  cycle(s.phase,c)
+  const head=split?117:0, body=split?-113:0
+  place(list[0],body,-45,0)
+  const gas=list[1]
+  gas.h=Math.round(95+57+c.pin-13)
+  gas.src='/art/gas'+c.stroke+'.png'
+  place(gas,body,-95+gas.h/2,0)
+  place(list[2],head,57,s.phase)
+  linkage(list[3],list[4],c,0,57)
+  place(list[5],head-(split?45:24),(split?-59:-109)+c.intake,0)
+  place(list[6],head+(split?45:24),(split?-59:-109)+c.exhaust,0)
+  place(list[7],head,split?-59:-103,0)
+  place(list[8],head,split?-36:-87,0)
+  list[8].hidden=!c.fire
+  return strokes[c.stroke]+' '+Math.floor(s.phase)+'°  ·  进'+(c.intake?'开':'闭')+'  排'+(c.exhaust?'开':'闭')
 }

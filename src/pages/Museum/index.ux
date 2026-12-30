@@ -19,7 +19,7 @@
     <div else class="column">
       <text class="title" onclick="explain">{{title}}  ·  原理</text>
       <div class="stage">
-        <image for="{{layers}}" class="piece" src="{{$item.src}}" style="width: {{$item.w}}px; height: {{$item.h}}px; left: {{$item.left}}px; top: {{$item.top}}px; transform-origin: {{$item.cx}}px {{$item.cy}}px; transform: {{$item.rotation}};"></image>
+        <image for="{{layers}}" class="piece" src="{{$item.src}}" style="width: {{$item.w}}px; height: {{$item.h}}px; left: {{$item.left}}px; top: {{$item.top}}px; opacity: {{$item.alpha}}; transform-origin: {{$item.cx}}px {{$item.cy}}px; transform: {{$item.rotation}};"></image>
         <div class="glass" onclick="pick"></div>
       </div>
       <div if="{{model === 0}}" class="status" onclick="changeMode">
@@ -94,7 +94,7 @@ export default {
     this.playing = true
     this.split = false
     // Vela 5 expects the compiler’s JSON transform value and pixel pivots.
-    this.layers = this.scene.map(p => ({ src:p.src, w:p.w, h:p.h, cx:p.w/2, cy:p.h/2, left:0, top:0, turn:0, rotation: JSON.stringify({rotate:"0deg"}) }))
+    this.layers = this.scene.map(p => ({ src:p.src, w:p.w, h:p.h, cx:p.w/2, cy:p.h/2, alpha:1, left:0, top:0, turn:0, rotation: JSON.stringify({rotate:"0deg"}) }))
     this.model = id
     this.draw()
     this.sync()
@@ -104,6 +104,9 @@ export default {
     if (status && status !== this.status) this.status = status
     for (let i = 0; i < this.scene.length; i++) {
       const p = this.scene[i], view = this.layers[i]
+      if (view.src !== p.src) view.src = p.src
+      if (view.h !== p.h) view.h = p.h
+      if (view.alpha !== (p.hidden ? 0 : 1)) view.alpha = p.hidden ? 0 : 1
       const left = Math.round(210 + p.x - p.w/2)
       const top = Math.round(123 + p.y - p.h/2)
       const turn = Math.round(p.angle * 10)/10
@@ -174,4 +177,13 @@ text { color: #e7f2f6; font-size: 23px; text-align: center; }
 .btn { width: 74px; height: 50px; margin: 3px; background-color: #20313f; border-radius: 20px; font-size: 22px; }
 .play { color: #101c26; background-color: #f7bd71; }
 .home { width: 144px; height: 44px; font-size: 21px; color: #a0bccd; }
+@media screen and (shape: rect) {
+  .tile { width: 180px; height: 164px; }
+  .grid { width: 376px; height: 344px; }
+  .btn { width: 92px; height: 62px; font-size: 25px; }
+  .row { height: 72px; }
+  .title { height: 68px; font-size: 29px; }
+  .home { height: 60px; font-size: 24px; }
+  .status, .statusText { height: 64px; }
+}
 </style>
