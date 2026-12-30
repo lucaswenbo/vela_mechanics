@@ -1,0 +1,17 @@
+{
+  "name": "vela-mechanics",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "art": "node scripts/art.cjs",
+    "lint": "eslint src/lib scripts tests && node scripts/check.cjs",
+    "test": "node --test --test-isolation=none tests/*.mjs",
+    "build": "npm run art && aiot build && python3 scripts/verify.py"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "aiot-toolkit": "2.0.5",
+    "eslint": "9.39.2"
+  }
+}

@@ -1,0 +1,176 @@
+<template>
+  <div class="screen">
+    <div if="{{model < 0}}" class="column">
+      <text class="brand">腕上机械馆</text>
+      <text class="edition">M E C H A N I C S   /   0 1</text>
+      <div class="grid">
+        <div class="tile" for="{{cards}}" onclick="openModel($idx)">
+          <image class="mini" src="{{$item.icon}}"></image>
+          <text class="label">{{$item.title}}</text>
+        </div>
+      </div>
+    </div>
+    <div elif="{{info}}" class="column" onclick="dismiss">
+      <image class="mini" src="{{cover}}"></image>
+      <text class="heading">{{heading}}</text>
+      <text class="body">{{body}}</text>
+      <text class="return">返回模型</text>
+    </div>
+    <div else class="column">
+      <text class="title" onclick="explain">{{title}}  ·  原理</text>
+      <div class="stage">
+        <image for="{{layers}}" class="piece" src="{{$item.src}}" style="width: {{$item.w}}px; height: {{$item.h}}px; left: {{$item.left}}px; top: {{$item.top}}px; transform-origin: {{$item.cx}}px {{$item.cy}}px; transform: {{$item.rotation}};"></image>
+        <div class="glass" onclick="pick"></div>
+      </div>
+      <div if="{{model === 0}}" class="status" onclick="changeMode">
+        <text class="fixed">{{fixed}}</text>
+        <text class="input">{{input}}</text>
+        <text class="output">{{output}}</text>
+        <text class="swap">切换</text>
+      </div>
+      <text else class="statusText" onclick="explain">{{status}}</text>
+      <div class="row">
+        <text class="btn" onclick="speedUp">{{speed}}</text>
+        <text class="btn play" onclick="toggle">{{playing ? '暂停' : '继续'}}</text>
+        <text class="btn" onclick="step">单步</text>
+        <text class="btn" onclick="explode">{{split ? '组装' : '拆解'}}</text>
+      </div>
+      <text class="home" onclick="back">返回展厅</text>
+    </div>
+  </div>
+</template>
+<script>
+import storage from '@system.storage'
+import { initial, advance, roles, speeds } from '../../lib/kinematics.js'
+import { create, layout, hit } from '../../lib/scene.js'
+import { models, parts } from '../../lib/catalog.js'
+import { preferences } from '../../lib/settings.js'
+import { clock } from '../../lib/clock.js'
+
+export default {
+  private: {
+    model: -1, title: '', info: false, cover: '', heading: '', body: '',
+    playing: true, split: false, layers: [], cards: [], speed: '',
+    fixed: '', input: '', output: '', status: ''
+  },
+  onInit() {
+    this.cards = models.map((item, i) => ({
+      icon: '/art/model' + (create[i] ? i : 0) + '.png',
+      title: create[i] ? item[0] : '待开放'
+    }))
+    this.timer = clock(ms => this.move(ms * speeds[this.prefs.value.speed] * 0.06),
+      () => Date.now(), (fn, ms) => setInterval(fn, ms), id => clearInterval(id))
+    this.prefs = preferences(storage, () => { if (!this.dead) this.labels() })
+    this.labels()
+    this.prefs.load()
+  },
+  labels() {
+    const prefs = this.prefs.value
+    this.speed = speeds[prefs.speed] + 'x'
+    const names = roles[prefs.mode]
+    this.fixed = names[0]
+    this.input = names[1]
+    this.output = names[2]
+  },
+  onShow() { this.visible = true; this.sync() },
+  onHide() { this.visible = false; this.sync() },
+  onDestroy() { this.dead = true; this.timer(false) },
+  onBackPress() {
+    if (this.model < 0) return false
+    if (this.info) this.dismiss()
+    else this.back()
+    return true
+  },
+  sync() {
+    this.timer(!!this.visible && !this.dead && this.model >= 0 && this.playing && !this.info)
+  },
+  openModel(index) {
+    const id = Number(index)
+    if (!create[id]) return
+    this.pose = initial()
+    this.scene = create[id]()
+    this.title = models[id][0]
+    this.cover = this.cards[id].icon
+    this.playing = true
+    this.split = false
+    // Vela 5 expects the compiler’s JSON transform value and pixel pivots.
+    this.layers = this.scene.map(p => ({ src:p.src, w:p.w, h:p.h, cx:p.w/2, cy:p.h/2, left:0, top:0, turn:0, rotation: JSON.stringify({rotate:"0deg"}) }))
+    this.model = id
+    this.draw()
+    this.sync()
+  },
+  draw() {
+    layout[this.model](this.scene, this.pose, this.split)
+    for (let i = 0; i < this.scene.length; i++) {
+      const p = this.scene[i], view = this.layers[i]
+      const left = Math.round(210 + p.x - p.w/2)
+      const top = Math.round(123 + p.y - p.h/2)
+      const turn = Math.round(p.angle * 10)/10
+      if (view.left !== left) view.left = left
+      if (view.top !== top) view.top = top
+      if (view.turn !== turn) { view.turn = turn; view.rotation = JSON.stringify({rotate:turn+"deg"}) }
+    }
+  },
+  move(degrees) {
+    advance(this.pose, this.model, this.prefs.value.mode, degrees)
+    this.draw()
+  },
+  speedUp() {
+    this.prefs.save('speed', (this.prefs.value.speed+1)%speeds.length)
+    this.labels()
+  },
+  changeMode() {
+    this.prefs.save('mode', (this.prefs.value.mode+1)%3)
+    this.labels()
+  },
+  toggle() { this.playing = !this.playing; this.sync() },
+  step() { this.playing = false; this.sync(); this.move(10) },
+  explode() { this.split = !this.split; this.draw() },
+  pick(event) {
+    const name = hit(this.scene, event.offsetX-210, event.offsetY-123)
+    if (name) this.describe(parts[name])
+  },
+  explain() { this.describe(models[this.model]) },
+  describe(item) {
+    this.heading = item[0]
+    this.body = item[1]
+    this.info = true
+    this.sync()
+  },
+  dismiss() { this.info = false; this.sync() },
+  back() {
+    this.model = -1
+    this.sync()
+    this.layers = []
+    this.scene = null
+    this.pose = null
+  }
+}
+</script>
+<style>
+.screen, .column { width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; background-color: #080e14; }
+text { color: #e7f2f6; font-size: 23px; text-align: center; }
+.brand { font-size: 33px; height: 44px; }
+.edition { color: #d5a76d; font-size: 15px; height: 28px; }
+.grid { width: 332px; height: 300px; flex-wrap: wrap; justify-content: center; }
+.tile { width: 158px; height: 142px; margin: 4px; border-radius: 28px; background-color: #14222d; flex-direction: column; align-items: center; justify-content: center; }
+.mini { width: 94px; height: 94px; }
+.label { height: 34px; font-size: 22px; }
+.heading { height: 56px; color: #ffc477; font-size: 28px; }
+.body { width: 316px; font-size: 24px; }
+.return { width: 160px; height: 52px; margin-top: 18px; border-radius: 25px; background-color: #1b3842; color: #91eae5; }
+.title { height: 48px; color: #ffd398; font-size: 24px; }
+.stage { width: 420px; height: 246px; }
+.piece, .glass { position: absolute; }
+.glass { width: 420px; height: 246px; left: 0px; top: 0px; }
+.status, .statusText { width: 360px; height: 46px; align-items: center; justify-content: center; }
+.fixed, .input, .output, .swap { font-size: 21px; margin: 4px; }
+.fixed { color: #afc4d3; }
+.input { color: #ffc477; }
+.output { color: #77dcda; }
+.swap { color: #90a6b7; font-size: 18px; }
+.row { height: 56px; align-items: center; }
+.btn { width: 74px; height: 50px; margin: 3px; background-color: #20313f; border-radius: 20px; font-size: 22px; }
+.play { color: #101c26; background-color: #f7bd71; }
+.home { width: 144px; height: 44px; font-size: 21px; color: #a0bccd; }
+</style>
