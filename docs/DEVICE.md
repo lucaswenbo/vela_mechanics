@@ -19,7 +19,7 @@
 
 ## 调试包验证
 
-2026-12-30，代码提交 `86d7f2d`，0.1.0，334811 字节。此批 RPK 的 SHA-256 为 `cd59b7e1efdf8eba6ec5410c8bfba3de9ed9d20b7ddd0ffd5b0855c10263c2de`。Node 24.22.3、npm 11.19.1、aiot-toolkit 2.0.5。安装锁定依赖、lint、11 项测试、构建、编译后页面冒烟及归档校验通过。每模型模拟一小时是注入时间的逻辑测试。编译后脚本用存储和定时器替身跑 80 次切页、隐藏、单步、拆装、返回和重启恢复。
+2026-12-30，代码提交 `55ccab6`，0.1.0，469458 字节。此批 RPK 的 SHA-256 为 `a32b410ff36ebdb8c06ce1595adbb103dc60367a06f294d096bc58602185ee36`。Node 24.22.3、npm 11.19.1、aiot-toolkit 2.0.5。安装锁定依赖、lint、12 项测试、构建、编译后页面冒烟及归档校验通过。每模型模拟一小时是注入时间的逻辑测试。编译后脚本用存储和定时器替身跑 80 次切页、隐藏、单步、拆装、返回和重启恢复。
 
 使用 @aiot-toolkit/emulator 2.0.5、Linux x86_64 模拟器 0.1.0、vela-watch-5.0 20250716，320 dpi。使用 SDK 配套 adb 对已启动的模拟器执行以下步骤，观察安装结果、启动日志，再用 SDK 的 sendMouse 和 getScreenshot 检查交互。
 
@@ -29,9 +29,13 @@ adb shell pm install /data/museum.rpk
 adb shell am start com.lucaswenbo.mechanics
 ```
 
-432×514 矩形模拟器安装成功。核对[首页](screens/home.png)、[齿轮组](screens/gear.png)、[拆解](screens/split.png)、[命中太阳轮](screens/sun.png)、[陀飞轮](screens/watch.png)、[斯特林](screens/hot.png)，以及[进气](screens/intake.png)、[压缩](screens/compress.png)、[做功](screens/power.png)、[排气](screens/exhaust.png)。两张间隔 500 ms 以上的暂停截图哈希一致，单步后不同。连续切换固定件和倍率有对应存储记录，模拟器重启并覆盖安装后恢复到此前选择的 2 倍与固定太阳轮。四冲程运行中一次 adb free 采样，模拟器全系统 Umem 使用 7043392 字节。该值包括系统，不能推算真机应用内存或帧率。
+432×514 矩形模拟器安装成功。核对[首页](screens/home.png)、[齿轮组](screens/gear.png)、[拆解](screens/split.png)、[命中太阳轮](screens/sun.png)、[陀飞轮](screens/watch.png)、[斯特林](screens/hot.png)，以及[进气](screens/intake.png)、[压缩](screens/compress.png)、[做功](screens/power.png)、[排气](screens/exhaust.png)。两张间隔 500 ms 以上的暂停截图哈希一致，单步后不同。连续切换固定件和倍率有对应存储记录，模拟器重启并覆盖安装后恢复到此前选择的 2 倍与固定太阳轮。初版四冲程运行中一次 adb free 采样，模拟器全系统 Umem 使用 7043392 字节。该值包括系统，不能推算真机应用内存或帧率。
+
+首轮审查后复测了行星组的配色。依次切换[固定太阳轮](screens/fixed-sun.png)与[固定行星架](screens/fixed-carrier.png)，在暂停、拆解、重新组装和说明页中核对固定件、输入和输出的颜色。
 
 466×466 圆形配置也已安装并运行。SDK 返回完整方形帧，检查[展厅](screens/round-home.png)、[行星组](screens/round-gear.png)、[拆解](screens/round-split.png)、[陀飞轮](screens/round-watch.png)、[分层](screens/round-watchSplit.png)、[斯特林](screens/round-hot.png)、[说明](screens/round-info.png)和[四冲程](screens/round-cycle.png)。以像素中心到屏幕中心距离核查裁切，任一 RGB 通道 ≥84 的可见亮部最远约 226.2 px，均在半径 233 px 内。此检查只覆盖采样帧，卡片暗色背景可延伸至边沿。
+
+圆屏复测有一次自动化短按未进入陀飞轮拆解，后续脚本坐标随之错位。延长按压及点击间隔后重测成功。仍需真机确认连续触控表现。
 
 早期验证时，在运行中直接覆盖安装并紧接着 stop/start，模拟器调试器发生原生崩溃（InspectorServer、uv_loop_init）。改用冷启动后完成安装验证。未连接 IDE 的调试通道与未启用的 .jsc 文件探测有日志，实际包加载 JS。真机升级及快速重启仍需单测。
 
