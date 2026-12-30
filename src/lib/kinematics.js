@@ -6,7 +6,7 @@ export const roles = [
   ['固 行星架', '入 太阳轮', '出 齿圈']
 ]
 export function initial() {
-  return { sun: 0, ring: 0, carrier: 0, planet: 0, phase: 0 }
+  return { sun: 0, ring: 0, carrier: 0, planet: 0, phase: 0, hot: {}, cold: {} }
 }
 
 // Integrate only the input displacement. Keep the pose across clutch changes.
@@ -32,4 +32,23 @@ export function tourbillon(phase, out) {
   out.swing = 105*Math.sin(phase*4*rad)
   out.balance = out.frame + out.swing
   out.escape = out.frame + Math.floor(phase/45)*22.5
+}
+
+// Inline slider-crank: angle measured clockwise from top dead centre.
+// Keep the exact rod length, including lateral crank-pin travel.
+export function slider(angle, radius, length, out) {
+  const a=angle*rad
+  out.x=radius*Math.sin(a)
+  out.y=-radius*Math.cos(a)
+  const rise=Math.sqrt(length*length-out.x*out.x)
+  out.pin=out.y-rise
+  out.tilt=-Math.atan2(out.x,rise)/rad
+  out.velocity=out.x*(1+radius*Math.cos(a)/rise)
+}
+
+export function alpha(phase, hot, cold) {
+  slider(phase,27,91,hot)
+  slider(phase-90,27,91,cold)
+  // Sign of d(Vhot / Vtotal), equal bores and 14 units of clearance.
+  return hot.velocity*(cold.pin+132)-cold.velocity*(hot.pin+132)
 }

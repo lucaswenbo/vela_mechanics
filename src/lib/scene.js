@@ -1,4 +1,4 @@
-import { rad, tourbillon } from './kinematics.js'
+import { rad, tourbillon, alpha } from './kinematics.js'
 
 // One fixed list per model. Coordinates are relative to the stage centre.
 export function layer(name, w, h, x, y, angle, part) {
@@ -24,8 +24,8 @@ function mesh(list, s, split) {
     place(list[3+i], 66*Math.cos(theta) - (split ? 82 : 0), 66*Math.sin(theta), s.planet)
   }
 }
-export const create = [gears,watch]
-export const layout = [mesh,oscillate]
+export const create = [gears,watch,stirling]
+export const layout = [mesh,oscillate,exchange]
 
 export function hit(list, x, y) {
   for (let i=list.length-1;i>=0;i--) {
@@ -33,6 +33,12 @@ export function hit(list, x, y) {
     const u=dx*Math.cos(a)+dy*Math.sin(a), v=dy*Math.cos(a)-dx*Math.sin(a)
     const r=Math.sqrt(dx*dx+dy*dy)
     if (p.name==='dial') continue
+    if (p.w!==p.h) {
+      if (Math.abs(u)<=p.w/2+3 && Math.abs(v)<=p.h/2+3) {
+        if (p.name!=='belt' || Math.abs(v)>39) return p.part
+      }
+      continue
+    }
     if (p.name==='balance' && !p.x && r>14 && r<49 && Math.cos(3*Math.atan2(v,u))<0.7) continue
     if (p.name==='ring') {
       if (r>=94 && r<=119) return p.part
@@ -57,4 +63,30 @@ function oscillate(list,s,split) {
   place(list[3],split ? 95 : 0,split ? -46 : 0,s.balance)
   place(list[4],split ? 150 : 87*Math.sin(s.frame*rad),split ? 58 : -87*Math.cos(s.frame*rad),s.escape)
   return '框架 ' + Math.floor(s.frame) + '°   ·   摆角 ' + Math.round(s.swing) + '°'
+}
+
+function stirling() {
+  return [layer('belt',232,106,0,54,0),layer('pipe',148,36,0,-101,0),
+    layer('hot',82,116,-64,-37,0),layer('cold',82,116,64,-37,0),
+    layer('flow',30,16,0,-106,0,'pipe'),
+    layer('fly',112,112,-64,54,0),layer('fly',112,112,64,54,0),
+    layer('rod',22,114,0,0,0),layer('rod',22,114,0,0,0),
+    layer('piston',50,30,0,0,0),layer('piston',50,30,0,0,0)]
+}
+
+function linkage(rod,piston,crank,x,y) {
+  place(rod,x+crank.x/2,y+(crank.pin+crank.y)/2,crank.tilt)
+  place(piston,x,y+crank.pin,0)
+}
+
+function exchange(list,s,split) {
+  const heating=alpha(s.phase,s.hot,s.cold)>0
+  place(list[4],0,-106,heating?180:0)
+  for(let i=0;i<2;i++) {
+    const d=i*2-1
+    place(list[2+i],d*(split?128:64),-37,0)
+    place(list[5+i],d*(split?144:64),split?65:54,s.phase-90*i)
+    linkage(list[7+i],list[9+i],i?s.cold:s.hot,d*(split?48:64),54)
+  }
+  return heating ? '热端  ←  气体转移  ←  冷端' : '热端  →  气体转移  →  冷端'
 }

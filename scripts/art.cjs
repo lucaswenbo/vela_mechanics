@@ -73,3 +73,35 @@ save('balance',140,140,balance)
 save('spring',94,94,spring)
 save('escape',42,42,escape)
 save('model1',240,240,cage+spring+balance+group('translate(0 -87)',escape),.4)
+
+// Two parallel crank throws linked 1:1. Shared parts for both cutaways.
+const red='#ff8756'
+const piston=(w)=>rect(-w/2,-13,w,27,4,alloy,steel)+rect(-w/2,-10,w,3,0,ink)+
+  rect(-w/2,-5,w,2,0,ink)+circle(7,dark,steel)+pivot(6)
+const rod=(l)=>path('M-4 '+(-l/2)+'L-6 '+l/2+'H6L4 '+(-l/2)+'Z',alloy,steel)+
+  rect(-2,-l/2+8,4,l-16,2,dark)+group('translate(0 '+(-l/2)+')',pivot(7))+
+  group('translate(0 '+l/2+')',pivot(10))
+const flywheel=circle(49,'none',brass,10)+circle(44,'none',gold)+circle(54,'none',gold)+
+  repeat(6,()=>path('M-6 0L-4 -47L4 -47L6 0Z',brass,gold))+
+  rect(-9,-33,18,36,7,aqua,blue)+pivot(12)+circle(6,ink,steel,1,0,-27)+circle(3,ink,'none',0,0,-49)
+const cylinder=(color,fill)=>rect(-31,-54,62,108,5,fill,color,2)+
+  repeat(2,()=>rect(-34,-54,8,108,2,alloy,steel))+
+  [0,1,2,3,4].map(i=>rect(-39,-49+i*11,78,4,2,color)).join('')+
+  rect(-25,-52,50,104,1,fill)+rect(-5,-57,10,9,0,fill)
+const pipe=path('M-64 9V-5H64V9','none',alloy,16)+path('M-64 9V-5H64V9','none',dark,9)
+const belt=rect(-112,-48,224,96,48,'none','#486477',4)
+const hot=cylinder(red,'#652e23'), cold=cylinder(blue,'#154859')
+const arrow=path('M-14 -2H3V-6L14 0L3 6V2H-14Z',gold)
+save('hot',82,116,hot)
+save('cold',82,116,cold)
+save('pipe',148,36,pipe)
+save('flow',30,16,arrow)
+save('belt',232,106,belt)
+save('fly',112,112,flywheel)
+save('piston',50,30,piston(48))
+save('rod',22,114,rod(91))
+const alpha=group('translate(0 -101)',pipe)+group('translate(0 54)',belt)+
+  [-1,1].map(d=>group('translate('+64*d+' 0)',group('translate(0 -37)',d<0?hot:cold)+
+  group('translate(0 54)',flywheel)+group('translate(0 -18)',rod(91))+
+  group('translate(0 '+(d<0?-64:-24)+')',piston(48)))).join('')
+save('model2',240,240,alpha,.4)
