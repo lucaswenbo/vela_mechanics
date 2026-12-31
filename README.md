@@ -42,7 +42,7 @@ npm run build
 - [安全问题报告](SECURITY.md)
 - [初始化与迁移记录](docs/BOOTSTRAP.md)
 
-通过功能分支和 PR 协作。按当前 HEAD 核实两套审查的实际回执，正式发布仍需维护者批准。
+沿用 Vela UNO 的通用开发、验证、审查和发布约定。2026-12-30 已为默认分支启用 [Copilot 自动审查规则](https://github.com/lucaswenbo/vela_mechanics/settings/rules/30882467)。创建正式 PR 时自动请求，草稿和后续推送不自动触发。开发者仍需按流程主动请求 Codex 审查，并按当前 HEAD 核实两套审查的实际回执。通过功能分支和 PR 协作，正式发布仍需维护者批准。
 
 ## 许可与标识
 
