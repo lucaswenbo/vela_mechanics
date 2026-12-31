@@ -5,10 +5,12 @@ import fs from 'node:fs'
 const source = fs.readFileSync('build/pages/Museum/index.js')
 const { default: load } = await import('data:text/javascript;base64,'+source.toString('base64'))
 let snapshot = '', active = null
+let readScreen = o => o.success({screenWidth:466,screenHeight:466})
 const host = {
   setInterval(fn) { assert.equal(active,null); active=fn; return 0 },
   clearInterval() { active=null },
   $app_require$(name) {
+    if (name==='@app-module/system.device') return {getInfo(o){readScreen(o)}}
     assert.equal(name,'@app-module/system.storage')
     return {
       get(o) { o.success(snapshot) },
@@ -79,4 +81,31 @@ checkDrive(['ring-output','sun','carrier-fixed'])
 restored.changeMode()
 checkDrive(['ring','sun','carrier'])
 restored.onDestroy()
+// Slow device info can arrive after entering or pausing a model.
+let pending
+readScreen = o => { pending=o }
+for (const [screenWidth,screenHeight,expected] of [[192,490,384],[212,520,384],[336,480,295],[432,514,246],[480,480,246]]) {
+  const session=launch()
+  session.openModel(0)
+  session.step()
+  pending.success({screenWidth,screenHeight})
+  assert.equal(session.layers[0].w,expected)
+  session.pick({offsetX:210,offsetY:session.layers[0].top+expected/2})
+  assert.equal(session.part,'sun')
+  session.nextPart()
+  assert.equal(session.part,'planet')
+  session.dismiss()
+  assert.equal(active,null)
+  session.explode()
+  assert.equal(session.layers[0].w,246)
+  session.explode()
+  assert.equal(session.layers[0].w,expected)
+  session.onDestroy()
+  pending.success({screenShape:'circle'})
+  assert.equal(session.layers[0].w,expected)
+}
+readScreen=o=>o.fail()
+const fallback=launch()
+assert.equal(fallback.screen,'round')
+fallback.onDestroy()
 console.log('Compiled page smoke test passed')

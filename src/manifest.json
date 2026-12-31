@@ -1,12 +1,12 @@
 {
   "package": "com.lucaswenbo.mechanics",
   "name": "腕上机械馆",
-  "versionName": "0.1.0",
-  "versionCode": 1,
+  "versionName": "0.2.0",
+  "versionCode": 2,
   "minAPILevel": 2,
   "icon": "/art/icon.png",
   "deviceTypeList": ["watch"],
-  "features": [{"name": "system.storage"}],
+  "features": [{"name": "system.storage"}, {"name": "system.device"}],
   "config": {"designWidth": 466, "logLevel": "warn"},
   "router": {"entry": "pages/Museum", "pages": {"pages/Museum": {"component": "index"}}},
   "display": {"backgroundColor": "#080e14"}

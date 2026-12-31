@@ -68,7 +68,7 @@ function watch() {
   return [layer('dial',246,246,0,0,0),layer('cage',222,222,0,0,0),
     layer('spring',94,94,0,0,0),layer('balance',140,140,0,0,0),layer('escape',42,42,0,0,0)]
 }
-function oscillate(list,s,split) {
+function oscillate(list,s,split,pill) {
   tourbillon(s.phase,s)
   const x=split ? -86 : 0
   place(list[0],x,0,0)
@@ -76,7 +76,7 @@ function oscillate(list,s,split) {
   place(list[2],split ? 65 : 0,split ? 75 : 0,s.frame)
   place(list[3],split ? 95 : 0,split ? -46 : 0,s.balance)
   place(list[4],split ? 150 : 87*Math.sin(s.frame*rad),split ? 58 : -87*Math.cos(s.frame*rad),s.escape)
-  return '框架 ' + Math.floor(s.frame) + '°   ·   摆角 ' + Math.round(s.swing) + '°'
+  return '框架 ' + Math.floor(s.frame) + (pill ? '°\n摆角 ' : '°   ·   摆角 ') + Math.round(s.swing) + '°'
 }
 
 function stirling() {
@@ -93,7 +93,7 @@ function linkage(rod,piston,crank,x,y) {
   place(piston,x,y+crank.pin,0)
 }
 
-function exchange(list,s,split) {
+function exchange(list,s,split,pill) {
   const heating=alpha(s.phase,s.hot,s.cold)>0
   place(list[4],0,-106,heating?180:0)
   for(let i=0;i<2;i++) {
@@ -102,6 +102,7 @@ function exchange(list,s,split) {
     place(list[5+i],d*(split?144:64),split?65:54,s.phase-90*i)
     linkage(list[7+i],list[9+i],i?s.cold:s.hot,d*(split?48:64),54)
   }
+  if (pill) return heating ? '气体转移\n热端 ← 冷端' : '气体转移\n热端 → 冷端'
   return heating ? '热端  ←  气体转移  ←  冷端' : '热端  →  气体转移  →  冷端'
 }
 
@@ -113,7 +114,7 @@ function fourStroke() {
     layer('outlet',32,30,24,-109,0),layer('plug',16,28,0,-103,0),
     layer('spark',18,24,0,-87,0,'plug')]
 }
-function combustion(list,s,split) {
+function combustion(list,s,split,pill) {
   const c=s.hot
   cycle(s.phase,c)
   const head=split?117:0, body=split?-113:0
@@ -129,5 +130,5 @@ function combustion(list,s,split) {
   place(list[7],head,split?-59:-103,0)
   place(list[8],head,split?-36:-87,0)
   list[8].hidden=!c.fire
-  return strokes[c.stroke]+' '+Math.floor(s.phase)+'°  ·  进'+(c.intake?'开':'闭')+'  排'+(c.exhaust?'开':'闭')
+  return strokes[c.stroke]+' '+Math.floor(s.phase)+(pill ? '°\n进' : '°  ·  进')+(c.intake?'开':'闭')+'  排'+(c.exhaust?'开':'闭')
 }

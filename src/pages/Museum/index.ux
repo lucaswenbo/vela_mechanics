@@ -1,45 +1,60 @@
 <template>
   <div class="screen">
     <div if="{{model < 0}}" class="column">
-      <text class="brand">腕上机械馆</text>
-      <text class="edition">M E C H A N I C S   /   0 1</text>
-      <div class="grid">
-        <div class="tile" for="{{cards}}" onclick="openModel($idx)">
-          <image class="mini" src="{{$item.icon}}"></image>
-          <text class="label">{{$item.title}}</text>
+      <text class="brand {{screen}}brand">腕上机械馆</text>
+      <text class="edition {{screen}}edition">M E C H A N I C S   /   0 1</text>
+      <div class="grid {{screen}}grid">
+        <div class="tile {{screen}}tile" for="{{cards}}" onclick="openModel($idx)">
+          <image class="mini {{screen}}mini" src="{{$item.icon}}"></image>
+          <text class="label {{screen}}label">{{$item.title}}</text>
         </div>
       </div>
     </div>
-    <div elif="{{info}}" class="column" onclick="dismiss">
-      <image class="mini" src="{{cover}}"></image>
-      <text class="heading">{{heading}}</text>
-      <text class="body">{{body}}</text>
-      <text class="return">返回模型</text>
+    <div elif="{{info}}" class="column">
+      <div class="article" onclick="dismiss">
+        <image class="mini {{screen}}mini" src="{{cover}}"></image>
+        <text class="heading {{screen}}heading">{{heading}}</text>
+        <text class="body {{screen}}body">{{body}}</text>
+      </div>
+      <text if="{{band && part}}" class="next" onclick="nextPart">下个零件</text>
+      <text class="return {{screen}}return" onclick="dismiss">返回模型</text>
     </div>
     <div else class="column">
-      <text class="title" onclick="explain">{{title}}  ·  原理</text>
-      <div class="stage">
+      <text class="title {{screen}}title" onclick="explain">{{title}}  ·  原理</text>
+      <div class="stage {{screen}}stage">
         <image for="{{layers}}" class="piece" src="{{$item.src}}" style="width: {{$item.w}}px; height: {{$item.h}}px; left: {{$item.left}}px; top: {{$item.top}}px; opacity: {{$item.alpha}}; transform-origin: {{$item.cx}}px {{$item.cy}}px; transform: {{$item.rotation}};"></image>
-        <div class="glass" onclick="pick"></div>
+        <div class="glass {{screen}}glass" onclick="pick"></div>
       </div>
-      <div if="{{model === 0}}" class="status" onclick="changeMode">
+      <div if="{{model === 0 && pill}}" class="roles" onclick="changeMode">
+        <text class="lock">{{fixed}}　·　切换</text>
+        <div>
+          <text class="input drive">{{input}}</text>
+          <text class="output drive">{{output}}</text>
+        </div>
+      </div>
+      <div elif="{{model === 0}}" class="status {{screen}}status" onclick="changeMode">
         <text class="fixed">{{fixed}}</text>
         <text class="input">{{input}}</text>
         <text class="output">{{output}}</text>
         <text class="swap">切换</text>
       </div>
-      <text else class="statusText" onclick="explain">{{status}}</text>
-      <div class="row">
-        <text class="btn" onclick="speedUp">{{speed}}</text>
-        <text class="btn play" onclick="toggle">{{playing ? '暂停' : '继续'}}</text>
-        <text class="btn" onclick="step">单步</text>
-        <text class="btn" onclick="explode">{{split ? '组装' : '拆解'}}</text>
+      <text else class="statusText {{screen}}statusText" onclick="explain">{{status}}</text>
+      <div class="row {{screen}}row">
+        <text class="btn {{screen}}btn" onclick="speedUp">{{speed}}</text>
+        <text class="btn play {{screen}}btn" onclick="toggle">{{playing ? '暂停' : '继续'}}</text>
+        <text class="btn {{screen}}btn" onclick="step">单步</text>
+        <text class="btn {{screen}}btn" onclick="explode">{{split ? '组装' : '拆解'}}</text>
       </div>
-      <text class="home" onclick="back">返回展厅</text>
+      <div class="nav">
+        <text if="{{band}}" class="home {{screen}}home" onclick="nextPart">零件</text>
+        <text class="home {{screen}}home" onclick="back">{{band ? '展厅' : '返回展厅'}}</text>
+      </div>
     </div>
   </div>
 </template>
 <script>
+import device from '@system.device'
+import { profile, stages, pickPart, partNames } from '../../lib/display.js'
 import storage from '@system.storage'
 import { initial, advance, roles, speeds } from '../../lib/kinematics.js'
 import { create, layout, hit, colorDrive } from '../../lib/scene.js'
@@ -49,7 +64,7 @@ import { clock } from '../../lib/clock.js'
 
 export default {
   private: {
-    model: -1, title: '', info: false, cover: '', heading: '', body: '',
+    screen: 'round', band: false, pill: false, part: '', model: -1, title: '', info: false, cover: '', heading: '', body: '',
     playing: true, split: false, layers: [], cards: [], speed: '',
     fixed: '', input: '', output: '', status: ''
   },
@@ -64,6 +79,19 @@ export default {
     this.prefs = preferences(storage, () => { if (!this.dead) this.labels() })
     this.labels()
     this.prefs.load()
+    // getInfo needs no identifier permission. Keep the compact default on failure.
+    try {
+      device.getInfo({
+        success: info => {
+          if (this.dead) return
+          this.screen = profile(info)
+          this.pill = this.screen === 'pill'
+          this.band = this.pill || this.screen === 'pro'
+          if (this.scene) this.draw()
+        },
+        fail() {}, complete() {}
+      })
+    } catch (e) { /* Keep default layout. */ }
   },
   labels() {
     const prefs = this.prefs.value
@@ -97,7 +125,9 @@ export default {
     const id = Number(index)
     if (this.model >= 0 || !create[id]) return
     this.pose = initial()
+    this.part = ''
     this.scene = create[id]()
+    this.partList = partNames(this.scene)
     this.title = models[id][0]
     this.cover = id === 0 ? colorDrive(this.scene, this.prefs.value.mode) : this.cards[id].icon
     this.playing = true
@@ -109,15 +139,19 @@ export default {
     this.sync()
   },
   draw() {
-    const status = layout[this.model](this.scene, this.pose, this.split)
+    const stage = stages[this.screen]
+    const zoom = this.split ? 1 : stage.zoom
+    const status = layout[this.model](this.scene, this.pose, this.split, this.pill)
     if (status && status !== this.status) this.status = status
     for (let i = 0; i < this.scene.length; i++) {
       const p = this.scene[i], view = this.layers[i]
       if (view.src !== p.src) view.src = p.src
-      if (view.h !== p.h) view.h = p.h
+      const w = Math.round(p.w*zoom), h = Math.round(p.h*zoom)
+      if (view.w !== w) { view.w=w; view.cx=w/2 }
+      if (view.h !== h) { view.h=h; view.cy=h/2 }
       if (view.alpha !== (p.hidden ? 0 : 1)) view.alpha = p.hidden ? 0 : 1
-      const left = Math.round(210 + p.x - p.w/2)
-      const top = Math.round(123 + p.y - p.h/2)
+      const left = Math.round(210 + p.x*zoom - w/2)
+      const top = Math.round(stage.height/2 + p.y*zoom - h/2)
       const turn = Math.round(p.angle * 10)/10
       if (view.left !== left) view.left = left
       if (view.top !== top) view.top = top
@@ -150,11 +184,17 @@ export default {
   },
   pick(event) {
     if (!this.scene || this.info) return
-    const name = hit(this.scene, event.offsetX-210, event.offsetY-123)
-    if (name) this.describe(parts[name])
+    const name = pickPart(hit, this.scene, this.screen, this.split, event.offsetX, event.offsetY)
+    if (name) this.describe(parts[name], name)
   },
   explain() { if (this.scene) this.describe(models[this.model]) },
-  describe(item) {
+  nextPart() {
+    if (!this.scene) return
+    const name = this.partList[(this.partList.indexOf(this.part)+1) % this.partList.length]
+    this.describe(parts[name], name)
+  },
+  describe(item, name) {
+    this.part = name || ''
     this.heading = item[0]
     this.body = item[1]
     this.info = true
@@ -196,13 +236,44 @@ text { color: #e7f2f6; font-size: 23px; text-align: center; }
 .btn { width: 74px; height: 50px; margin: 3px; background-color: #20313f; border-radius: 20px; font-size: 22px; }
 .play { color: #101c26; background-color: #f7bd71; }
 .home { width: 144px; height: 44px; font-size: 21px; color: #a0bccd; }
-@media screen and (shape: rect) {
-  .tile { width: 180px; height: 164px; }
-  .grid { width: 392px; height: 350px; }
-  .btn { width: 92px; height: 62px; font-size: 25px; }
-  .row { height: 72px; }
-  .title { height: 68px; font-size: 29px; }
-  .home { height: 60px; font-size: 24px; }
-  .status, .statusText { height: 64px; }
-}
+.article { flex-direction: column; align-items: center; }
+.nav { justify-content: center; }
+.recttile { width: 180px; height: 164px; }
+.rectgrid { width: 392px; height: 350px; }
+.rectbtn { width: 92px; height: 62px; font-size: 25px; }
+.rectrow { height: 72px; }
+.recttitle, .protitle { height: 68px; font-size: 29px; }
+.recthome { height: 60px; font-size: 24px; }
+.rectstatus, .rectstatusText, .prostatus, .prostatusText { height: 64px; }
+
+.prostage, .proglass { height: 300px; }
+.protile { width: 180px; height: 198px; }
+.progrid { width: 392px; height: 424px; }
+.promini { width: 128px; height: 128px; }
+.prolabel { font-size: 25px; }
+.probody { width: 384px; font-size: 28px; }
+.proheading { font-size: 32px; }
+.probtn { width: 92px; height: 70px; font-size: 28px; }
+.prorow { height: 82px; }
+.prohome, .pillhome { width: 168px; margin: 6px; background-color: #12202b; border-radius: 32px; }
+.prohome, .proreturn { height: 64px; font-size: 28px; }
+.next { width: 250px; height: 78px; color: #ffc477; font-size: 34px; }
+
+.pillbrand { height: 74px; font-size: 48px; }
+.pilledition { height: 64px; font-size: 21px; }
+.pillgrid { width: 410px; height: 716px; }
+.pilltile { width: 388px; height: 162px; margin: 7px; flex-direction: row; border-radius: 42px; }
+.pillmini { width: 138px; height: 138px; }
+.pilllabel { width: 240px; height: 64px; font-size: 36px; }
+.pillbody { width: 388px; font-size: 38px; }
+.pillheading { height: 96px; font-size: 42px; }
+.pillreturn { height: 100px; width: 252px; font-size: 38px; border-radius: 48px; }
+.pilltitle { height: 94px; font-size: 36px; }
+.pillstage, .pillglass { height: 392px; }
+.roles, .pillstatusText { width: 426px; height: 142px; flex-direction: column; justify-content: center; align-items: center; font-size: 36px; }
+.lock { font-size: 36px; color: #afc4d3; height: 62px; }
+.drive { font-size: 36px; width: 194px; height: 56px; }
+.pillrow { width: 414px; height: 224px; justify-content: center; flex-wrap: wrap; }
+.pillbtn { width: 182px; height: 96px; margin: 7px; font-size: 40px; border-radius: 40px; }
+.pillhome { width: 140px; height: 82px; font-size: 36px; }
 </style>
