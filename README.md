@@ -42,7 +42,7 @@
 - [安全问题报告](SECURITY.md)
 - [初始化与迁移记录](docs/BOOTSTRAP.md)
 
-沿用 Vela UNO 的通用开发、验证、审查和发布约定。迁移文档不等于启用 GitHub 自动审查；当前未配置或验证本仓库自动审查规则与 Codex 集成。初始化以外通过分支与 PR 协作，正式发布仍需维护者批准。
+沿用 Vela UNO 的通用开发、验证、审查和发布约定。2026-12-30 已启用本仓库的 [Copilot 自动审查规则](https://github.com/lucaswenbo/vela_mechanics/settings/rules/30882467)：适用默认分支，新正式 PR 自动请求；草稿与每次推送不自动触发。规则开启不代表每个 PR 已完成审查；Codex 仍按审查流程主动请求并核实结果。初始化以外通过分支与 PR 协作，正式发布仍需维护者批准。
 
 ## 许可与标识
 

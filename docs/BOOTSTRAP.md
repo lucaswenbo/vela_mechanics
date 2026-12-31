@@ -23,7 +23,9 @@
 
 已迁移 Codex + Copilot Lite 双重独立审查、主动触发、读取反馈、逐条核实、修复与新 HEAD 复审、额度节约和审查关口约定。
 
-**未修改本仓库的自动审查规则、分支保护、Codex 集成、账户权限、付费设置或额度。** GitHub 仓库配置不会随 Markdown 文件迁移，不能宣称已启用自动双审。本次为初始化提交，没有创建正式 PR 或触发外部审查；后续正式 PR 按 REVIEW 执行。
+初始化时未修改本仓库的自动审查规则、分支保护、Codex 集成、账户权限、付费设置或额度。GitHub 仓库配置不会随 Markdown 文件迁移；初始化提交没有创建正式 PR 或触发外部审查。
+
+2026-12-30 按维护者的继续指令补齐实际配置，已创建 [Copilot automatic review](https://github.com/lucaswenbo/vela_mechanics/settings/rules/30882467)，并通过 GitHub 设置页及 API 回读核实：Active、默认分支 main、review_on_push=false、review_draft_pull_requests=false、无 bypass actors，与 Vela UNO 的对应规则一致。本次仅启用 Copilot 自动请求，未修改分支保护、Codex 集成、账户权限、付费设置或额度，也未开始应用开发。实际 PR 的触发、完成与有效意见处置仍须按 REVIEW 核实，不能宣称已启用或通过自动双审。
 
 ## 校验
 

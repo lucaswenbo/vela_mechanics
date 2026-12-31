@@ -37,7 +37,7 @@ gh pr edit PR-NUMBER --repo lucaswenbo/vela_mechanics --add-reviewer @copilot
 - 请求后核实 GitHub 已接受；区分待审、进行中、完成、失败/不可用。读取实际评论与审查结果，记录 PR 链接、被审查的 HEAD SHA 和真实状态；发现额度或权限错误时不要反复消耗资源。
 - 如果临时没有 CLI/权限、Copilot Student 权益失效、额度耗尽或 GitHub 不支持请求，则明确写出阻塞原因及手动操作路径，按审查关口处置：另一套真实完成可继续；若两套都未完成，告知维护者并询问下一步。不得伪造审查完成、绕过额度、支付超出授权的费用，或因 AI 审查未完成而擅自合并。
 - 若审查结果迟迟未返回，记录已请求及待审状态，继续不依赖回执的测试；维护者仍掌握合并/发布授权；若一套有效完成且阻断问题解决，不额外等待另一套；若两套均未完成，暂停并询问维护者。处理 P0/P1 和重要修复，复查后再申请合并。
-- 本仓库当前仅初始化说明，尚未配置或验证仓库级 Copilot automatic review 规则。Vela UNO 的仓库规则属于原仓库，不随文档迁移；不得将其规则 ID 或开启状态视为本仓库状态。后续配置后记录真实规则链接、适用分支与验证结果；每个正式 PR 仍须核实实际触发，未触发时使用上述手动请求兜底。
+- 2026-12-30 已创建并通过 GitHub 设置页及 API 回读核实本仓库的 [Copilot automatic review](https://github.com/lucaswenbo/vela_mechanics/settings/rules/30882467) 规则，Active，适用默认分支 main；Review new pushes 与 Review draft pull requests 均关闭，与 Vela UNO 的触发配置一致。新正式 PR 仅在作者有 Copilot 代码审查权限和可用 AI Credits 时自动请求。配置回读不等于真实 PR 审查完成；每个正式 PR 仍须核实实际触发与结果，未触发时使用上述手动请求兜底。
 
 ## 节省额度
 
@@ -51,7 +51,7 @@ Copilot 一律使用 Lite（账户及仓库默认、最高等级均为 Lite）�
 5. 主分支建议禁止强推及删除，要求 PR、解决讨论、通过实际存在的 CI 检查；是否要求一名独立人工批准由维护者按协作者数量决定，避免单人项目锁死。不要让 AI 自动批准替代维护者确认。
 6. 仅允许使用已包含额度或明确批准的预算。建议额外 AI 消费预算为零；不以 API token 或 Actions 绕过配额。
 
-本仓库自动审查规则尚未配置或验证；仓库文件本身不代表每个 PR 已审查、Copilot 权益已验证或 Codex 集成已启用。实际 PR 审查状态与额度仍须确认。
+本仓库 Copilot 自动审查规则已启用并核实配置；仓库文件本身不代表每个 PR 已审查、Copilot 权益已验证或 Codex 集成已启用。Codex 仍需按上述流程主动请求；实际 PR 审查状态与额度仍须确认。
 
 参考：
 - https://developers.openai.com/blog/custom-code-review-rules-for-codex
