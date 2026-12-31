@@ -1,0 +1,187 @@
+[
+  {
+    "id": "xmb11",
+    "w": 212,
+    "h": 520,
+    "profile": "pill",
+    "fn": "Band11-xmb11.rpk",
+    "name": "Xiaomi Smart Band 11",
+    "sku": [
+      "M2616B1"
+    ]
+  },
+  {
+    "id": "xmb11nfc",
+    "w": 212,
+    "h": 520,
+    "profile": "pill",
+    "fn": "Band11-NFC-xmb11nfc.rpk",
+    "name": "Xiaomi Smart Band 11 NFC",
+    "sku": [
+      "M2617B1"
+    ]
+  },
+  {
+    "id": "xmb10p",
+    "w": 336,
+    "h": 480,
+    "profile": "pro",
+    "fn": "Band10-Pro-xmb10p.rpk",
+    "name": "Xiaomi Smart Band 10 Pro",
+    "sku": [
+      "M2551B1",
+      "M2553B1"
+    ]
+  },
+  {
+    "id": "xmb10",
+    "w": 212,
+    "h": 520,
+    "profile": "pill",
+    "fn": "Band10-xmb10.rpk",
+    "name": "Xiaomi Smart Band 10",
+    "sku": [
+      "M2457B1"
+    ]
+  },
+  {
+    "id": "xmb10nfc",
+    "w": 212,
+    "h": 520,
+    "profile": "pill",
+    "fn": "Band10-NFC-xmb10nfc.rpk",
+    "name": "Xiaomi Smart Band 10 NFC",
+    "sku": [
+      "M2456B1"
+    ]
+  },
+  {
+    "id": "xmb9p",
+    "w": 336,
+    "h": 480,
+    "profile": "pro",
+    "fn": "Band9-Pro-xmb9p.rpk",
+    "name": "Xiaomi Smart Band 9 Pro",
+    "sku": [
+      "M2401B1",
+      "M2402B1"
+    ]
+  },
+  {
+    "id": "xmb9",
+    "w": 192,
+    "h": 490,
+    "profile": "pill",
+    "fn": "Band9-xmb9.rpk",
+    "name": "Xiaomi Smart Band 9",
+    "sku": [
+      "M2345B1",
+      "M2346B1"
+    ]
+  },
+  {
+    "id": "xmrw6",
+    "w": 432,
+    "h": 514,
+    "profile": "rect",
+    "fn": "REDMI-Watch6-xmrw6.rpk",
+    "name": "REDMI Watch 6",
+    "sku": [
+      "M2523W1"
+    ]
+  },
+  {
+    "id": "xmrw5",
+    "w": 432,
+    "h": 514,
+    "profile": "rect",
+    "fn": "REDMI-Watch5-xmrw5.rpk",
+    "name": "REDMI Watch 5",
+    "sku": [
+      "M2427W1"
+    ]
+  },
+  {
+    "id": "xmrw5xring",
+    "w": 432,
+    "h": 514,
+    "profile": "rect",
+    "fn": "REDMI-Watch5-eSIM-xmrw5xring.rpk",
+    "name": "REDMI Watch 5 eSIM",
+    "sku": [
+      "M2428W1"
+    ]
+  },
+  {
+    "id": "xmws5",
+    "w": 480,
+    "h": 480,
+    "profile": "round",
+    "fn": "Watch-S5-xmws5.rpk",
+    "name": "Xiaomi Watch S5 系列",
+    "sku": [
+      "M2530W1",
+      "M2517W1"
+    ]
+  },
+  {
+    "id": "xmws541",
+    "w": 466,
+    "h": 466,
+    "profile": "round",
+    "fn": "Watch-S5-41mm-xmws541.rpk",
+    "name": "Xiaomi Watch S5 41mm",
+    "sku": [
+      "M2606W1",
+      "M2607W1"
+    ]
+  },
+  {
+    "id": "xmws4",
+    "w": 466,
+    "h": 466,
+    "profile": "round",
+    "fn": "Watch-S4-xmws4.rpk",
+    "name": "Xiaomi Watch S4 系列",
+    "sku": [
+      "M2425W1",
+      "M2424W1",
+      "M2312W1"
+    ]
+  },
+  {
+    "id": "xmws441",
+    "w": 466,
+    "h": 466,
+    "profile": "round",
+    "fn": "Watch-S4-41mm-xmws441.rpk",
+    "name": "Xiaomi Watch S4 41mm",
+    "sku": [
+      "M2502W1"
+    ]
+  },
+  {
+    "id": "xmws4xring",
+    "w": 466,
+    "h": 466,
+    "profile": "round",
+    "fn": "Watch-S4-15th-xmws4xring.rpk",
+    "name": "Xiaomi Watch S4 15周年纪念版",
+    "sku": [
+      "M2426W1"
+    ]
+  },
+  {
+    "id": "xmws3",
+    "w": 466,
+    "h": 466,
+    "profile": "round",
+    "fn": "Watch-S3-xmws3.rpk",
+    "name": "Xiaomi Watch S3 系列",
+    "sku": [
+      "M2313W1",
+      "M2311W1",
+      "M2323W1"
+    ]
+  }
+]

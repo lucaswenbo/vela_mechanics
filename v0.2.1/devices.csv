@@ -1,0 +1,17 @@
+﻿设备名称,AstroBox ID,设备型号代码,测试尺寸,布局,安装包文件名,验证范围
+Xiaomi Smart Band 11,xmb11,M2616B1,212×520,胶囊屏,Band11-xmb11.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 11 NFC,xmb11nfc,M2617B1,212×520,胶囊屏,Band11-NFC-xmb11nfc.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 10 Pro,xmb10p,M2551B1 / M2553B1,336×480,Pro 矩形,Band10-Pro-xmb10p.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 10,xmb10,M2457B1,212×520,胶囊屏,Band10-xmb10.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 10 NFC,xmb10nfc,M2456B1,212×520,胶囊屏,Band10-NFC-xmb10nfc.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 9 Pro,xmb9p,M2401B1 / M2402B1,336×480,Pro 矩形,Band9-Pro-xmb9p.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Smart Band 9,xmb9,M2345B1 / M2346B1,192×490,胶囊屏,Band9-xmb9.rpk,编译页参数测试通过，正式包真机待测
+REDMI Watch 6,xmrw6,M2523W1,432×514,方表,REDMI-Watch6-xmrw6.rpk,编译页参数测试通过，正式包真机待测
+REDMI Watch 5,xmrw5,M2427W1,432×514,方表,REDMI-Watch5-xmrw5.rpk,编译页参数测试通过，正式包真机待测
+REDMI Watch 5 eSIM,xmrw5xring,M2428W1,432×514,方表,REDMI-Watch5-eSIM-xmrw5xring.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S5 系列,xmws5,M2530W1 / M2517W1,480×480,圆表,Watch-S5-xmws5.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S5 41mm,xmws541,M2606W1 / M2607W1,466×466,圆表,Watch-S5-41mm-xmws541.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S4 系列,xmws4,M2425W1 / M2424W1 / M2312W1,466×466,圆表,Watch-S4-xmws4.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S4 41mm,xmws441,M2502W1,466×466,圆表,Watch-S4-41mm-xmws441.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S4 15周年纪念版,xmws4xring,M2426W1,466×466,圆表,Watch-S4-15th-xmws4xring.rpk,编译页参数测试通过，正式包真机待测
+Xiaomi Watch S3 系列,xmws3,M2313W1 / M2311W1 / M2323W1,466×466,圆表,Watch-S3-xmws3.rpk,编译页参数测试通过，正式包真机待测
